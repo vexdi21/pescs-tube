@@ -338,7 +338,15 @@
     );
   }
 
+  function skeletonHTML() {
+    const cell =
+      '<div class="skel"><div class="skel__cover"></div>' +
+      '<div class="skel__line"></div><div class="skel__line skel__line--short"></div></div>';
+    return '<div class="grid" aria-hidden="true">' + new Array(6).fill(cell).join("") + "</div>";
+  }
+
   function resultsHTML(list) {
+    if (S.loading && !list.length) return skeletonHTML();
     if (!list.length) {
       if (S.q.trim()) {
         return emptyHTML({
@@ -374,34 +382,8 @@
     );
   }
 
-  function heroHTML(v, n) {
-    return (
-      '<section class="hero">' +
-        '<div class="hero__body">' +
-          '<span class="eyebrow">главное видео · №' + pad(n) + "</span>" +
-          '<h2 class="hero__title"><a href="#/watch/' + esc(v.id) + '">' + esc(v.title) + "</a></h2>" +
-          '<p class="hero__desc">' + esc(v.desc || "Без описания. Смотри и делай выводы.") + "</p>" +
-          '<div class="hero__meta"><span>' + esc(v.author) + '</span><span class="dot">◆</span><span>' +
-            viewsLabel(v.views) + '</span><span class="dot">◆</span><span>' + timeAgo(v.createdAt) + "</span></div>" +
-          '<div class="hero__actions">' +
-            '<a class="btn btn--primary" href="#/watch/' + esc(v.id) + '">' + icon("play") + " Смотреть</a>" +
-            '<button class="btn btn--ghost" type="button" data-act="later" data-id="' + esc(v.id) + '">' + icon("clock") + " Позже</button>" +
-          "</div>" +
-        "</div>" +
-        '<a class="hero__cover" href="#/watch/' + esc(v.id) + '" aria-label="Открыть видео">' + coverHTML(v, { n: 1, big: true, flag: isFresh(v) }) + "</a>" +
-      "</section>"
-    );
-  }
-
   function feedBodyHTML() {
-    const list = currentList();
-    const showHero = !S.q.trim() && list.length > 0;
-    const grid = showHero ? list.slice(1) : list;
-    return (
-      (showHero && list.length > 1 ? heroHTML(list[0], 1) : "") +
-      (showHero && list.length === 1 ? heroHTML(list[0], 1) : "") +
-      '<div id="feed-results">' + (showHero && list.length === 1 ? "" : resultsHTML(grid)) + "</div>"
-    );
+    return '<div id="feed-results">' + resultsHTML(currentList()) + "</div>";
   }
 
   function renderFeed() {
@@ -874,13 +856,35 @@
 
   async function refresh() {
     const results = await Promise.allSettled([Store.listVideos(), Store.listReactions(), Store.listLater()]);
-    if (results[0].status === "fulfilled") S.videos = results[0].value;
-    else console.warn(results[0].reason);
+    if (results[0].status === "fulfilled") {
+      S.videos = results[0].value;
+      writeVideoCache(S.videos);
+    } else {
+      console.warn(results[0].reason);
+    }
     if (results[1].status === "fulfilled") {
       S.counts = results[1].value.counts || {};
       S.mine = results[1].value.mine || {};
     }
     if (results[2].status === "fulfilled") S.later = results[2].value || [];
+  }
+
+  /* быстрый кадр: последняя лента из прошлого визита, пока грузится облако */
+  const CACHE_KEY = "pescs.cache.videos";
+
+  function readVideoCache() {
+    try {
+      const raw = localStorage.getItem(CACHE_KEY);
+      if (!raw) return [];
+      const list = JSON.parse(raw);
+      return Array.isArray(list) ? list : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function writeVideoCache(list) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(list.slice(0, 80))); } catch (e) {}
   }
 
   function paintActions(id) {
@@ -1249,7 +1253,18 @@
   /* --------------------------------------------------------------------- старт */
 
   async function boot() {
-    app.innerHTML = '<div class="boot">ЗАГРУЖАЕМ ПЛЁНКУ</div>';
+    S.loading = true;
+    const cached = readVideoCache();
+    if (cached.length) {
+      S.videos = cached;
+      S.loading = false;
+    }
+    if (parseHash().name === "feed") {
+      app.innerHTML = shell(renderFeed());
+      document.title = "Лента — PesCs Tube";
+    } else {
+      app.innerHTML = '<div class="boot">ЗАГРУЖАЕМ ПЛЁНКУ</div>';
+    }
     try {
       const res = await Store.init();
       S.user = Store.user();
@@ -1260,6 +1275,7 @@
     }
     Store.onAuth((u) => { S.user = u; });
     await refresh();
+    S.loading = false;
     S.booted = true;
     await render();
   }

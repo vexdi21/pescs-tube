@@ -16,6 +16,7 @@ window.PescsTubeStore = (function () {
   var authSubs = [];
   var cloudSession = null;
   var cloudError = "";
+  var preloadedVideos = null;
   var cloudUrl = (CFG.supabaseUrl || "").replace(/\/+$/, "");
   var cloudKey = CFG.supabaseKey || "";
 
@@ -310,6 +311,11 @@ window.PescsTubeStore = (function () {
 
   var cloud = {
     listVideos: async function () {
+      if (preloadedVideos) {
+        var pre = preloadedVideos;
+        preloadedVideos = null;
+        return pre;
+      }
       var rows = await rest("videos?select=*&order=created_at.desc");
       return (rows || []).map(function (x) {
         return {
@@ -444,7 +450,7 @@ window.PescsTubeStore = (function () {
           await refreshCloud();
         }
         if (cloudSession) currentUser = mapCloudUser(cloudSession);
-        await cloud.listVideos(); // проверка, что таблицы на месте
+        preloadedVideos = await cloud.listVideos(); // проверка, что таблицы на месте — список сразу пойдёт в ленту
         driver = "cloud";
       } catch (e) {
         console.warn("[pescs] Supabase не поднялся, включаю локальный режим:", e.message);
