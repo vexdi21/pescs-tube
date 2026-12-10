@@ -234,7 +234,7 @@
     return (
       '<header class="topbar">' +
         '<div class="topbar__row">' +
-          '<a class="logo" href="#/" data-act="logo" aria-label="PesCs Tube — на главную">' +
+          '<a class="logo" href="#/" aria-label="PesCs Tube — на главную">' +
             '<span class="logo__mark">' + icon("play") + "</span>" +
             '<span class="logo__word">PesCs Tube</span>' +
           "</a>" +
@@ -243,7 +243,6 @@
             "<kbd>/</kbd>" +
           "</label>" +
           '<div class="topbar__side">' +
-            '<a class="chip" href="#/random">' + icon("dice") + " Рулетка</a>" +
             '<button class="iconbtn" type="button" data-act="theme" aria-label="Переключить тему">' + icon(S.theme === "night" ? "sun" : "moon") + "</button>" +
             me +
           "</div>" +
@@ -273,7 +272,6 @@
           navLink("#/mine", "mine", "upload", "Мои видео", mine, r === "mine") +
           navLink("#/liked", "liked", "heart", "Понравилось", liked, r === "liked") +
           navLink("#/later", "later", "clock", "Посмотреть позже", S.later.length, r === "later") +
-          navLink("#/random", "random", "dice", "Рулетка", null, false) +
           '<div class="nav__sep"></div>' +
           navLink("#/upload", "upload", "plus", "Загрузить видео", null, r === "upload") +
         "</nav>" +
@@ -283,13 +281,6 @@
           '<div class="stat"><span>мне нравится</span><b>' + liked + "</b></div>" +
           '<div class="stat"><span>отложено</span><b>' + S.later.length + "</b></div>" +
         "</div>" +
-        '<div class="side-block">' +
-          '<div class="side-block__label">Правила</div>' +
-          '<p class="side-note">1. Кидай ссылку, а не файл.<br>2. Чужое не перезаливай.<br>3. Рекомендаций нет и не будет.</p>' +
-        "</div>" +
-        '<div class="side-block" style="margin-top:auto">' +
-          '<p class="side-note">Плеер — VK Видео.<br>Хостинг — GitHub Pages.</p>' +
-        "</div>" +
       "</aside>"
     );
   }
@@ -298,7 +289,6 @@
     const r = S.route.name;
     const items = [
       ["#/", "feed", "Лента", r === "feed"],
-      ["#/random", "dice", "Рулетка", false],
       ["#/upload", "plus", "Загрузить", r === "upload"],
       ["#/later", "clock", "Позже", r === "later"],
       ["#/profile", "user", "Я", r === "profile"]
@@ -312,18 +302,8 @@
     );
   }
 
-  function footer() {
-    return (
-      '<footer class="footer">' +
-        '<span><span class="footer__dot">●</span> PesCs Tube — видеохостинг</span>' +
-        "<span>плеер: VK Видео / хостинг: GitHub Pages</span>" +
-        "<span>рекомендаций: 0 / алгоритмов: 0</span>" +
-      "</footer>"
-    );
-  }
-
   function shell(inner) {
-    return topbar() + '<div class="shell">' + sidebar() + '<main class="main" id="main">' + inner + footer() + "</main></div>" + mobileNav();
+    return topbar() + '<div class="shell">' + sidebar() + '<main class="main" id="main">' + inner + "</main></div>" + mobileNav();
   }
 
   /* --------------------------------------------------------------- фильтрация */
@@ -454,7 +434,7 @@
         '<span class="testcard__badge">демо-видео</span>' +
         '<div class="testcard__msg">' +
           "<h3>Нет сигнала</h3>" +
-          "<p>Плеер VK включается, когда в записи есть настоящая ссылка на VK Видео. Эта — просто картинка для примерки.</p>" +
+          "<p>Плеер включается, когда в записи есть настоящая ссылка на видео. Эта — просто картинка для примерки.</p>" +
           '<a class="btn btn--primary btn--sm" href="#/upload">Добавить ссылку</a>' +
         "</div>" +
       "</div>"
@@ -548,7 +528,7 @@
           '<div class="watch__head">' +
             '<h1 class="watch__title">' + esc(v.title) + "</h1>" +
             '<div class="watch__meta"><span>' + viewsLabel(v.views) + '</span><span class="dot">/</span><span>' +
-              fmtDate(v.createdAt) + '</span><span class="dot">/</span><span>' + (v.demo ? "демо-видео" : "VK Video") + "</span></div>" +
+              fmtDate(v.createdAt) + '</span><span class="dot">/</span><span>' + (v.demo ? "демо-видео" : "видео") + "</span></div>" +
           "</div>" +
           '<div class="watch__bar">' +
             '<div class="author">' +
@@ -561,7 +541,7 @@
           '<div class="panel">' +
             '<div class="panel__label">Описание</div>' +
             "<p>" + esc(v.desc || "Автор ничего не написал. Может, стесняется.") + "</p>" +
-            (v.demo ? '<p class="hint" style="margin:0">Это демо-запись без ссылки на VK. Своё видео добавляется за минуту — кнопка «Загрузить».</p>' : "") +
+            (v.demo ? '<p class="hint" style="margin:0">Это демо-запись. Своё видео добавляется за минуту — кнопка «Загрузить».</p>' : "") +
             tags +
           "</div>" +
           '<section class="comments"><div data-region="comments">' + commentsHTML(v, comments) + "</div></section>" +
@@ -577,7 +557,6 @@
                 "</a>"
               ).join("")
             : '<p class="side-note">Больше нечего показать. Загрузи ещё.</p>') +
-          '<a class="btn btn--ghost btn--block" style="margin-top:16px" href="#/random">' + icon("dice") + " Рулетка</a>" +
         "</aside>" +
       "</div>"
     );
@@ -617,7 +596,7 @@
       list: mine,
       empty: {
         title: "Ты пока ничего не загрузил",
-        text: "Одна ссылка с VK Видео — и видео уже в ленте. Серьёзно, это быстрее, чем выбрать фильм на вечер.",
+        text: "Одна ссылка — и видео уже в ленте. Серьёзно, это быстрее, чем выбрать фильм на вечер.",
         cta: "Загрузить первое",
         href: "#/upload"
       }
@@ -756,21 +735,11 @@
         '<div class="auth__main">' +
           '<span class="eyebrow">вход в зал</span>' +
           '<h1 class="auth__title">Кто в зале?</h1>' +
-          '<p class="auth__lead">' + (cloud ? "Настоящие аккаунты: лайки и комментарии видят все пользователи." : "Локальный режим: всё сохраняется у тебя в браузере.") + "</p>" +
+          '<p class="auth__lead">' + (cloud ? "Аккаунт нужен, чтобы загружать видео и писать комментарии." : "Локальный режим: всё сохраняется у тебя в браузере.") + "</p>" +
           (cloud ? cloudForm : localForm) +
           '<p style="margin-top:18px"><span class="mode-badge' + (cloud ? " is-cloud" : "") + '"><i></i>' +
             (cloud ? "облако · общие данные" : "локально · этот браузер") + "</span></p>" +
         "</div>" +
-        '<aside class="auth__aside">' +
-          '<span class="eyebrow">зачем это всё</span>' +
-          "<h2>Аккаунт — это место в зале</h2>" +
-          "<ul>" +
-            "<li><b>01</b><span>Свои лайки и список «позже» — чтобы не искать заново.</span></li>" +
-            "<li><b>02</b><span>Комментарии от живых людей, а не от алгоритма.</span></li>" +
-            "<li><b>03</b><span>Свои видео можно удалить в любой момент.</span></li>" +
-            "<li><b>04</b><span>Никаких рекомендаций, рекламы и «вам может понравиться».</span></li>" +
-          "</ul>" +
-        "</aside>" +
       "</div>"
     );
   }
@@ -804,7 +773,7 @@
           '<div class="panel" style="margin-top:22px">' +
             '<div class="panel__label">Что дальше</div>' +
             (cloud
-              ? "<p>Данные лежат в Supabase: аккаунт, лайки и комментарии общие для всех пользователей. Видео по-прежнему живут в VK.</p>"
+              ? "<p>Данные лежат в Supabase: аккаунт, лайки и комментарии общие для всех пользователей.</p>"
               : "<p>Сейчас всё хранится только в этом браузере. Чтобы друзья видели общие лайки и комментарии, подключи Supabase — это бесплатно и занимает пять минут. Пошаговая инструкция в <b>README.md</b>.</p>") +
             '<div class="form-actions">' +
               '<a class="btn" href="#/upload">' + icon("plus") + " Загрузить видео</a>" +
@@ -820,10 +789,6 @@
             '<p style="font-size:13px">Дневная тема или ночная — переключается в шапке.</p>' +
             '<button class="btn btn--block" type="button" data-act="theme">' + icon(S.theme === "night" ? "sun" : "moon") +
               (S.theme === "night" ? " Включить день" : " Включить ночь") + "</button>" +
-          "</div>" +
-          '<div class="panel">' +
-            '<div class="panel__label">Хостинг</div>' +
-            "<p style=\"font-size:13px\">Плеер — VK Видео. Сайт — статика на GitHub Pages, без сервера.</p>" +
           "</div>" +
         "</aside>" +
       "</div>"
@@ -867,11 +832,6 @@
     opts = opts || {};
     const r = parseHash();
     S.route = r;
-
-    if (r.name === "random") {
-      goRandom();
-      return;
-    }
 
     let html = "";
     try {
@@ -980,27 +940,6 @@
 
   /* ------------------------------------------------------------------ действия */
 
-  function goRandom() {
-    if (!S.videos.length) {
-      toast("Пока пусто — крутить нечего.");
-      location.hash = "#/";
-      return;
-    }
-    const v = S.videos[Math.floor(Math.random() * S.videos.length)];
-    location.hash = "#/watch/" + encodeURIComponent(v.id);
-  }
-
-  function playRandomEaster() {
-    S.logoClicks = (S.logoClicks || 0) + 1;
-    clearTimeout(S.logoTimer);
-    S.logoTimer = setTimeout(() => { S.logoClicks = 0; }, 1600);
-    if (S.logoClicks >= 5) {
-      S.logoClicks = 0;
-      toast("Киномеханик всё видел. Открываем случайное видео.");
-      setTimeout(goRandom, 400);
-    }
-  }
-
   async function react(id, val) {
     if (!S.user) {
       S.returnTo = location.hash;
@@ -1106,8 +1045,6 @@
     const id = t.dataset.id;
 
     if (act === "theme") { e.preventDefault(); applyTheme(S.theme === "night" ? "day" : "night"); return; }
-    if (act === "logo") { playRandomEaster(); return; }
-    if (act === "random") { e.preventDefault(); goRandom(); return; }
     if (act === "like") { e.preventDefault(); react(id, 1); return; }
     if (act === "dislike") { e.preventDefault(); react(id, -1); return; }
     if (act === "later") { e.preventDefault(); toggleLater(id); return; }
