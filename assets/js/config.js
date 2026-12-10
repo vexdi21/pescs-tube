@@ -12,6 +12,6 @@
 window.PESCS_CONFIG = {
   siteName: "PesCs Tube",
   tagline: "видеохостинг",
-  supabaseUrl: "",
-  supabaseKey: ""
+  supabaseUrl: "https://hynzefloyebgbyybuddd.supabase.co",
+  supabaseKey: "sb_publishable_tv1Dr0R_gDMbQlLqiH70Bg_TWYILjvh"
 };
